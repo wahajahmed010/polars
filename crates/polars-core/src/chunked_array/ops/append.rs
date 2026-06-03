@@ -197,7 +197,12 @@ impl ListChunked {
             self.unset_fast_explode_list()
         }
 
-        new_chunks_owned(&mut self.chunks, std::mem::take(&mut other.chunks), len);
+        if false && self.inner_dtype().is_object() {
+            self.chunks.extend(other.chunks.iter().cloned());
+        } else {
+            new_chunks_owned(&mut self.chunks, std::mem::take(&mut other.chunks), len);
+        }
+
         Ok(())
     }
 }

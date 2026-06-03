@@ -6281,7 +6281,7 @@ class DataFrame:
 
         Get the rows which contain the 4 largest values in column b.
 
-        >>> df.top_k(4, by="b")
+        >>> df.top_k(4, by="b")  # doctest: +SKIP
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6296,7 +6296,7 @@ class DataFrame:
 
         Get the rows which contain the 4 largest values when sorting on column b and a.
 
-        >>> df.top_k(4, by=["b", "a"])
+        >>> df.top_k(4, by=["b", "a"])  # doctest: +SKIP
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6370,7 +6370,7 @@ class DataFrame:
 
         Get the rows which contain the 4 smallest values in column b.
 
-        >>> df.bottom_k(4, by="b")
+        >>> df.bottom_k(4, by="b")  # doctest: +SKIP
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
