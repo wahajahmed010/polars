@@ -2005,7 +2005,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
 
         Get the rows which contain the 4 smallest values in column b.
 
-        >>> lf.bottom_k(4, by="b").sort("*").collect()
+        >>> out = lf.bottom_k(4, by="b").collect()
+        >>> out.sort("*")
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -2020,7 +2021,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
 
         Get the rows which contain the 4 smallest values when sorting on column a and b.
 
-        >>> lf.bottom_k(4, by=["a", "b"]).sort("*").collect()
+        >>> out = lf.bottom_k(4, by=["a", "b"]).collect()
+        >>> out.sort("*")
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6450,7 +6452,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
         ...         "ham": ["a", "b", "d"],
         ...     }
         ... )
-        >>> lf.join(other_lf, on="ham", maintain_order="left").collect()
+        >>> out = lf.join(other_lf, on="ham").collect()
+        >>> out.sort("*")
         shape: (2, 4)
         ┌─────┬─────┬─────┬───────┐
         │ foo ┆ bar ┆ ham ┆ apple │
@@ -6460,7 +6463,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
         │ 1   ┆ 6.0 ┆ a   ┆ x     │
         │ 2   ┆ 7.0 ┆ b   ┆ y     │
         └─────┴─────┴─────┴───────┘
-        >>> lf.join(other_lf, on="ham", how="full").sort("ham").collect()
+        >>> out = lf.join(other_lf, on="ham", how="full").collect()
+        >>> out.sort("*")
         shape: (4, 5)
         ┌──────┬──────┬──────┬───────┬───────────┐
         │ foo  ┆ bar  ┆ ham  ┆ apple ┆ ham_right │
@@ -6472,9 +6476,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
         │ 2    ┆ 7.0  ┆ b    ┆ y     ┆ b         │
         │ 3    ┆ 8.0  ┆ c    ┆ null  ┆ null      │
         └──────┴──────┴──────┴───────┴───────────┘
-        >>> lf.join(
-        ...     other_lf, on="ham", how="left", maintain_order="left", coalesce=True
-        ... ).collect()
+        >>> out = lf.join(other_lf, on="ham", how="left", coalesce=True).collect()
+        >>> out.sort("*")
         shape: (3, 4)
         ┌─────┬─────┬─────┬───────┐
         │ foo ┆ bar ┆ ham ┆ apple │
@@ -6485,7 +6488,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
         │ 2   ┆ 7.0 ┆ b   ┆ y     │
         │ 3   ┆ 8.0 ┆ c   ┆ null  │
         └─────┴─────┴─────┴───────┘
-        >>> lf.join(other_lf, on="ham", how="semi", maintain_order="left").collect()
+        >>> out = lf.join(other_lf, on="ham", how="semi").collect()
+        >>> out.sort("*")
         shape: (2, 3)
         ┌─────┬─────┬─────┐
         │ foo ┆ bar ┆ ham │
@@ -6505,7 +6509,8 @@ naive plan: (run LazyFrame.explain(optimized=True) to see the optimized plan)
         │ 3   ┆ 8.0 ┆ c   │
         └─────┴─────┴─────┘
 
-        >>> lf.join(other_lf, how="cross", maintain_order="left_right").collect()
+        >>> out = lf.join(other_lf, how="cross").collect()
+        >>> out.sort("*")
         shape: (9, 5)
         ┌─────┬─────┬─────┬───────┬───────────┐
         │ foo ┆ bar ┆ ham ┆ apple ┆ ham_right │
