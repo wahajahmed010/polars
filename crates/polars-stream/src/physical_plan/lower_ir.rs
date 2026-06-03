@@ -191,6 +191,67 @@ pub fn lower_ir(
 
     let ir_node = ir_arena.get(node);
     let output_schema = IR::schema_with_cache(node, ir_arena, schema_cache);
+
+    let mut inputs = ir_node.inputs();
+
+    // IR::ExtContext fallback. This must dispatch the IR node directly on top of the ExtContext
+    // into the in-memory engine, as that performs the selection of columns.
+    if let Some(extcontext_schema) =
+        inputs
+            .next()
+            .filter(|_| inputs.next().is_none())
+            .and_then(|node| {
+                if let IR::ExtContext { schema, .. } = ir_arena.get(node) {
+                    Some(Arc::clone(schema))
+                } else {
+                    None
+                }
+            })
+    {
+        let mem_engine_executor = create_physical_plan(
+            node,
+            ir_arena,
+            expr_arena,
+            Some(crate::dispatch::build_streaming_query_executor),
+        )?;
+
+        let input = phys_sm.insert(PhysNode::new(
+            Arc::new(Default::default()),
+            PhysNodeKind::InMemorySource {
+                df: Arc::new(DataFrame::empty_with_height(1)),
+                disable_morsel_split: true,
+            },
+        ));
+
+        let format_str = ctx.prepare_visualization.then(|| {
+            format!(
+                "{}",
+                IRPlanRef {
+                    lp_top: node,
+                    lp_arena: ir_arena,
+                    expr_arena,
+                }
+                .display()
+            )
+        });
+
+        let exec = parking_lot::Mutex::new(Some(mem_engine_executor));
+
+        return Ok(PhysStream::first(phys_sm.insert(PhysNode::new(
+            extcontext_schema,
+            PhysNodeKind::InMemoryMap {
+                input: PhysStream::first(input),
+                map: Arc::new(move |_| {
+                    exec.lock()
+                        .take()
+                        .unwrap()
+                        .execute(&mut ExecutionState::new())
+                }),
+                format_str,
+            },
+        ))));
+    }
+
     let node_kind = match ir_node {
         IR::SimpleProjection { input, columns } => {
             disable_morsel_split.get_or_insert(true);
@@ -1615,7 +1676,8 @@ pub fn lower_ir(
 
             return Ok(stream);
         },
-        IR::ExtContext { .. } => todo!(),
+        // Cannot execute IR::ExtContext as the root node.
+        IR::ExtContext { .. } => panic!(),
         IR::UnoptimizedDispatch {
             inputs,
             arg_map,
