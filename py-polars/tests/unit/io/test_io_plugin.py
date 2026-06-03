@@ -56,15 +56,14 @@ def test_defer_validate_true() -> None:
 
 
 @pytest.mark.may_fail_cloud
+@pytest.mark.may_fail_auto_streaming  # IO plugin validate=False schema mismatch
 def test_defer_validate_false() -> None:
     lf = pl.defer(
         lambda: pl.DataFrame({"a": np.ones(3)}),
         schema={"a": pl.Boolean},
         validate_schema=False,
     )
-    assert lf.collect(engine="in-memory").to_dict(as_series=False) == {
-        "a": [1.0, 1.0, 1.0]
-    }
+    assert lf.collect().to_dict(as_series=False) == {"a": [1.0, 1.0, 1.0]}
 
 
 def test_empty_iterator_io_plugin() -> None:
