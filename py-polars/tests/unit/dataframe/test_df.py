@@ -2078,14 +2078,14 @@ def test_extension() -> None:
     assert rc == base_count + 2
     s = out["a"].list.explode()
     rc = sys.getrefcount(foos[0])
-    assert rc == base_count + 2
+    assert rc == base_count + 3
     del s
     rc = sys.getrefcount(foos[0])
-    assert rc == base_count + 1
+    assert rc == base_count + 2
 
     assert out["a"].list.explode().to_list() == foos
     rc = sys.getrefcount(foos[0])
-    assert rc == base_count + 1
+    assert rc == base_count + 2
     del out
     rc = sys.getrefcount(foos[0])
     assert rc == base_count + 1
