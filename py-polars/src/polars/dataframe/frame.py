@@ -6281,7 +6281,7 @@ class DataFrame:
 
         Get the rows which contain the 4 largest values in column b.
 
-        >>> df.top_k(4, by="b")  # doctest: +SKIP
+        >>> df.top_k(4, by="b")
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6296,7 +6296,7 @@ class DataFrame:
 
         Get the rows which contain the 4 largest values when sorting on column b and a.
 
-        >>> df.top_k(4, by=["b", "a"])  # doctest: +SKIP
+        >>> df.top_k(4, by=["b", "a"])
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6311,17 +6311,13 @@ class DataFrame:
         """
         from polars.lazyframe.opt_flags import QueryOptFlags
 
+        optimizations = QueryOptFlags._eager()
+        optimizations.slice_pushdown = True
+
         return (
             self.lazy()
             .top_k(k, by=by, reverse=reverse)
-            .collect(
-                optimizations=QueryOptFlags(
-                    projection_pushdown=False,
-                    predicate_pushdown=False,
-                    comm_subplan_elim=False,
-                    slice_pushdown=True,
-                )
-            )
+            .collect(optimizations=optimizations)
         )
 
     @deprecate_renamed_parameter("descending", "reverse", version="1.0.0")
@@ -6370,7 +6366,7 @@ class DataFrame:
 
         Get the rows which contain the 4 smallest values in column b.
 
-        >>> df.bottom_k(4, by="b")  # doctest: +SKIP
+        >>> df.bottom_k(4, by="b")
         shape: (4, 2)
         ┌─────┬─────┐
         │ a   ┆ b   │
@@ -6400,17 +6396,13 @@ class DataFrame:
         """
         from polars.lazyframe.opt_flags import QueryOptFlags
 
+        optimizations = QueryOptFlags._eager()
+        optimizations.slice_pushdown = True
+
         return (
             self.lazy()
             .bottom_k(k, by=by, reverse=reverse)
-            .collect(
-                optimizations=QueryOptFlags(
-                    projection_pushdown=False,
-                    predicate_pushdown=False,
-                    comm_subplan_elim=False,
-                    slice_pushdown=True,
-                )
-            )
+            .collect(optimizations=optimizations)
         )
 
     def equals(self, other: DataFrame, *, null_equal: bool = True) -> bool:
