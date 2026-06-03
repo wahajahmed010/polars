@@ -242,14 +242,19 @@ def read_parquet(
                 "\n\nHint: Pass `pyarrow_options` instead with a 'partitioning' entry."
             )
             raise TypeError(msg)
-        return _read_parquet_with_pyarrow(
+        out = _read_parquet_with_pyarrow(
             source,
             columns=columns,
             storage_options=storage_options,
             pyarrow_options=pyarrow_options,
             memory_map=memory_map,
-            rechunk=rechunk,
+            rechunk=False,
         )
+
+        if rechunk:
+            out = out.rechunk()
+
+        return out
 
     if allow_missing_columns is not None:
         issue_deprecation_warning(
@@ -273,7 +278,6 @@ def read_parquet(
         schema=schema,
         hive_schema=hive_schema,
         try_parse_hive_dates=try_parse_hive_dates,
-        rechunk=rechunk,
         low_memory=low_memory,
         cache=False,
         storage_options=storage_options,
@@ -290,7 +294,12 @@ def read_parquet(
         else:
             lf = lf.select(columns)
 
-    return lf.collect()
+    out = lf.collect()
+
+    if rechunk:
+        out = out.rechunk()
+
+    return out
 
 
 def _read_parquet_with_pyarrow(
